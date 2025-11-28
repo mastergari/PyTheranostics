@@ -55,7 +55,13 @@ def load_metadata(dir: str, modality: str) -> ImagingMetadata:
     ]
 
     if len(dicom_slices) == 0:
-        raise AssertionError(f"No Dicom data was found under {dir}")
+        try:
+            dicom_slices = [
+                pydicom.dcmread(fname)
+                for fname in SimpleITK.ImageSeriesReader.GetGDCMSeriesFileNames(dir_str)
+            ]
+        except:
+            raise AssertionError(f"No Dicom data was found under {dir}")
 
     radionuclide = None
     injected_activity = None
@@ -376,7 +382,7 @@ def load_from_dicom_dir(
     image = sitk_load_dcm_series(dcm_dir=Path(dir))
 
     # If Q-SPECT, need to re-scale Data and possibly add Origin/Direction:
-    if modality != "CT":
+    if modality == "ST": #modality != "CT":
 
         # Remove redundant dimension
         image = squeeze_sitk_image_dimension(img=image)
